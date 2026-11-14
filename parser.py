@@ -1,7 +1,8 @@
 import ply.yacc as yacc
 from lexer import tokens, lexer
 from directorio import agregar_funcion, agregar_parametro, agregar_variable, reiniciar_directorio, directorio
-
+from cuadruplos import pila_o, pila_oper, pila_tipos, fila_cuadruplos, resolver_expresion, agregar_cuadruplo, reiniciar_cuadruplos
+from cubo_semantico import cubo_semantico
 
 # Definición de la gramática
 # Start es el punto inicial de la gramática
@@ -19,6 +20,7 @@ def p_np_crear_global(p):
     '''np_crear_global :'''
     global funcion_actual # modifica la variable de afuera, no crea una nueva
     reiniciar_directorio() # empieza con el directorio vacío en cada programa
+    reiniciar_cuadruplos()
     agregar_funcion("global", "void")
     funcion_actual = "global"
 
@@ -121,7 +123,19 @@ def p_statement_aux(p):
 
 def p_assign(p):
     'assign : ID ASSIGN expresion DOT_AND_COMA'
-    pass
+    # Destino: la variable que recibe el valor
+    destino = p[1]
+    tipo_destino = buscar_variable(funcion_actual, destino)
+
+    # Valor: el resultado de la expresión quedó en el tope de las pilas
+    valor = pila_o.pop()
+    tipo_valor = pila_tipos.pop()
+
+    # Validación con el cubo: (destino, =, valor)
+    if cubo_semantico.get((tipo_destino, "=", tipo_valor)) is None:
+        raise Exception(f"Error semántico: no se puede asignar '{tipo_valor}' a la variable '{destino}' de tipo '{tipo_destino}'")
+
+    agregar_cuadruplo("=", valor, None, destino)
 
 def p_condition(p):
     'condition : IF LEFT_PAREN expresion RIGHT_PAREN statement else_aux DOT_AND_COMA'
@@ -141,15 +155,31 @@ def p_print(p):
     pass
 
 def p_print_list(p):
-    '''print_list : expresion COMMA print_list
-                  | CTE_STRING COMMA print_list
-                  | expresion
-                  | CTE_STRING'''
+    '''print_list : print_elem COMMA print_list
+                  | print_elem'''
     pass
+
+# Cada elemento genera su cuádruplo en cuanto termina, de izquierda a derecha
+def p_print_elem(p):
+    '''print_elem : expresion
+                  | CTE_STRING'''
+    if p.slice[1].type == 'CTE_STRING':
+        # Las comillas distinguen el texto de una variable con el mismo nombre
+        agregar_cuadruplo("print", None, None, f'"{p[1]}"')
+    else:
+        # El resultado de la expresión quedó en el tope de las pilas
+        valor = pila_o.pop()
+        pila_tipos.pop()  # se saca para que las pilas sigan alineadas
+        agregar_cuadruplo("print", None, None, valor)
 
 def p_read(p):
     'read : READ LEFT_PAREN ID RIGHT_PAREN DOT_AND_COMA'
-    pass
+    
+    variable = p[3]
+    # verificamos que exista la variable
+    buscar_variable(funcion_actual, variable)
+    # el valor vendra del usuario 
+    agregar_cuadruplo("read", None, None, variable)
 
 def p_return(p):
     'return : RETURN expresion DOT_AND_COMA'
@@ -172,62 +202,117 @@ def p_expresion(p):
 def p_expresion_aux(p):
     '''expresion_aux : operacion_relacion exp
                      | empty'''
-    pass
+    if len(p) == 3:
+        resolver_expresion(['>', '<', '!='])
 
 def p_operacion_relacion(p):
     '''operacion_relacion : GREATER_THAN
                           | LESS_THAN
                           | NOT_EQUAL'''
-    pass
+    pila_oper.append(p[1])
 
 def p_exp(p):
-    'exp : termino exp_aux'
+    'exp : termino np_resolver_termino exp_aux'
     pass
 
 def p_exp_aux(p):
-    '''exp_aux : res_sum termino exp_aux
+    '''exp_aux : res_sum termino np_resolver_termino exp_aux
                | empty'''
     pass
 
 def p_res_sum(p):
     '''res_sum : SUM
                | MINUS'''
-    pass
+    pila_oper.append(p[1])
 
 def p_termino(p):
-    'termino : factor termino_aux'
+    'termino : factor np_resolver_factor termino_aux'
     pass
 
 def p_termino_aux(p):
-    '''termino_aux : div_mult factor termino_aux
+    '''termino_aux : div_mult factor np_resolver_factor termino_aux
                    | empty'''
     pass
 
 def p_div_mult(p):
     '''div_mult : MULT
                 | DIV'''
-    pass
+    pila_oper.append(p[1])
 
 def p_factor(p):
-    '''factor : LEFT_PAREN expresion RIGHT_PAREN
+    '''factor : LEFT_PAREN np_fondo_falso expresion RIGHT_PAREN
               | f_call
-              | res_sum valor_aux
+              | signo_unario valor_aux
               | valor_aux'''
-    pass
 
+    # Punto 7: se cerró el paréntesis, sacamos el fondo falso
+    if p.slice[1].type == 'LEFT_PAREN':
+        pila_oper.pop()
+
+    # Signo unario: -x se trata como x * -1
+    elif p.slice[1].type == 'signo_unario':
+        if p[1] == '-':
+            pila_o.append(-1)
+            pila_tipos.append('int')
+            pila_oper.append('*')
+            resolver_expresion(['*'])
+    
 def p_valor_aux(p):
     '''valor_aux : ID
                  | cte'''
-    pass
+    if p.slice[1].type == 'ID':
+            tipo = buscar_variable(funcion_actual, p[1])
+            pila_o.append(p[1])
+            pila_tipos.append(tipo)
 
 def p_cte(p):
     '''cte : CTE_INT
            | CTE_FLOAT'''
-    pass
+    # Verificar cual de los dos tipos de constante es
+    if p.slice[1].type == 'CTE_INT':
+        pila_o.append(p[1])
+        pila_tipos.append('int')
+    else:
+        pila_o.append(p[1])
+        pila_tipos.append('float')
 
 def p_empty(p):
     'empty :'
     pass
+
+# Nueva regla vacía
+def p_np_resolver_factor(p):
+    'np_resolver_factor :'
+    resolver_expresion(['*', '/'])
+    
+def p_np_resolver_termino(p):
+    'np_resolver_termino :'
+    resolver_expresion(['+', '-'])
+    
+def p_np_fondo_falso(p):
+    'np_fondo_falso :'
+    pila_oper.append('(')
+
+# Busca el tipo de una variable, primero en local y luego en global
+def buscar_variable(funcion, nombre):
+    # Buscamos en la tabla local
+    tabla_local = directorio[funcion]["variables"]
+    if nombre in tabla_local:
+        return tabla_local[nombre]
+    
+    # Si no está en local, buscamos en la tabla global
+    tabla_global = directorio["global"]["variables"]
+    if nombre in tabla_global:
+        return tabla_global[nombre]
+    
+    # Si no se encontró en ninguna tabla, no fue declarada
+    raise Exception(f"Error semántico: variable '{nombre}' no declarada")
+
+# Pasar el valor para saber cual es el signo
+def p_signo_unario(p):
+    '''signo_unario : SUM
+                    | MINUS'''
+    p[0] = p[1] # solo guarda el signo
 
 # Manejo de errores para poder mostrar mensajes de error más claros
 def p_error(p):
