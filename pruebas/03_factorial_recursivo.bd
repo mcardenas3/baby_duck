@@ -1,0 +1,16 @@
+program factorial_recursivo;
+var n : int;
+
+int factorial(x : int) [
+  {
+    if (x < 2) [ return 1; ];
+    return x * factorial(x - 1);
+  }
+];
+
+main {
+  print("Numero:");
+  read(n);
+  print("factorial =", factorial(n));
+}
+end

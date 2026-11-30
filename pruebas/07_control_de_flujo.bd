@@ -1,0 +1,15 @@
+program control_de_flujo;
+var i : int;
+
+main {
+  i = 1;
+  while (i < 6) do [
+    if (i > 3) [
+      print(i, "es mayor que 3");
+    ] else [
+      print(i, "es menor o igual a 3");
+    ];
+    i = i + 1;
+  ];
+}
+end

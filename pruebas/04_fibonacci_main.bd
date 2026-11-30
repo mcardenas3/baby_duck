@@ -1,0 +1,18 @@
+program fibonacci_main;
+var n, i, a, b, t : int;
+
+main {
+  print("Numero:");
+  read(n);
+  a = 0;
+  b = 1;
+  i = 0;
+  while (i < n) do [
+    t = a + b;
+    a = b;
+    b = t;
+    i = i + 1;
+  ];
+  print("fibonacci =", a);
+}
+end

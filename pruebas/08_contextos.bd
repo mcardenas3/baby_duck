@@ -1,0 +1,28 @@
+program contextos;
+var x : int;
+
+void funcion_b() [
+  var x : int;
+  {
+    x = 3;
+    print("en funcion_b x =", x);
+  }
+];
+
+void funcion_a() [
+  var x : int;
+  {
+    x = 2;
+    print("en funcion_a x =", x);
+    funcion_b();
+    print("de regreso en funcion_a x =", x);
+  }
+];
+
+main {
+  x = 1;
+  print("en main x =", x);
+  funcion_a();
+  print("de regreso en main x =", x);
+}
+end

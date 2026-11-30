@@ -18,7 +18,7 @@ funcion_actual = "global"
 def p_program(p):
     '''program : PROGRAM ID DOT_AND_COMA np_crear_global vars_aux funcs_aux MAIN np_main body END'''
     agregar_cuadruplo("END", None, None, None)
-    # recursos de main: sus globales y sus temporales (la máquina virtual los necesita)
+    # recursos de main: sus globales y sus temporales
     directorio["global"]["recursos"] = {"global": contar("global"),
                                         "temporal": contar("temporal")}
 
@@ -177,10 +177,10 @@ def p_statement_aux(p):
 
 def p_assign(p):
     'assign : ID ASSIGN expresion DOT_AND_COMA'
-    # Destino: la variable que recibe el valor (ahora con su dirección)
+    # Destino: la variable que recibe el valor
     tipo_destino, dir_destino = buscar_variable(funcion_actual, p[1])
 
-    # Valor: el resultado de la expresión quedó en el tope de las pilas
+    # El resultado de la expresión quedó en el tope de las pilas
     valor = pila_o.pop()
     tipo_valor = pila_tipos.pop()
 
@@ -242,7 +242,8 @@ def p_np_inicio_while(p):
 
 def p_print(p):
     'print : PRINT LEFT_PAREN print_list RIGHT_PAREN DOT_AND_COMA'
-    pass
+    # todos los elementos salen en la misma línea; este cuádruplo la termina
+    agregar_cuadruplo("println", None, None, None)
 
 def p_print_list(p):
     '''print_list : print_elem COMMA print_list
@@ -353,6 +354,7 @@ def p_np_param(p):
 
     agregar_cuadruplo("PARAM", argumento, None, k + 1)
     llamada["k"] += 1
+
 def p_expresion(p):
     'expresion : exp expresion_aux'
     pass
