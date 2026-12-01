@@ -1,0 +1,7 @@
+program errorvar;
+var a, b : int;
+main {
+  a = 1;
+  b = a + b;
+}
+end

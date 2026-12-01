@@ -1,0 +1,22 @@
+program factorial;
+var n : int;
+
+int factorial(x : int) [
+  var k, acum : int;
+  {
+    k = 1;
+    acum = 1;
+    while (k < x + 1) do [
+      acum = acum * k;
+      k = k + 1;
+    ];
+    return acum;
+  }
+];
+
+main {
+  print("n:");
+  read(n);
+  print("factorial:", factorial(n));
+}
+end

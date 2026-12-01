@@ -1,0 +1,13 @@
+program errorpila;
+var r : int;
+
+int sinfin(x : int) [
+  {
+    return sinfin(x + 1);
+  }
+];
+
+main {
+  r = sinfin(0);
+}
+end

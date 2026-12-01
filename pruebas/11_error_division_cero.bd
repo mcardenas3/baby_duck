@@ -1,0 +1,10 @@
+program errordiv;
+var a, b : int;
+main {
+  a = 10;
+  b = 0;
+  print("antes del error");
+  print(a / b);
+  print("esto no se imprime");
+}
+end

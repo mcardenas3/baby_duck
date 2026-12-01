@@ -1,0 +1,48 @@
+program contextos;
+var g : int;
+    prom : float;
+
+int doble(x : int) [
+  { return x * 2; }
+];
+
+int suma3(a : int, b : int, c : int) [
+  var s : int;
+  {
+    s = a + b + c;
+    return doble(s);
+  }
+];
+
+void cuenta(limite : int) [
+  var k : int;
+  {
+    k = 0;
+    while (k < limite) do [
+      if (k != 1) [ g = g + doble(k); ] else [ g = g - 1; ];
+      k = k + 1;
+    ];
+  }
+];
+
+float promedio(a : float, b : float) [
+  { return (a + b) / 2; }
+];
+
+int potencia(base : int, exp : int) [
+  {
+    if (exp < 1) [ return 1; ];
+    return base * potencia(base, exp - 1);
+  }
+];
+
+main {
+  g = 0;
+  print("suma3(1, doble(2), suma3(1, 1, 1)) =", suma3(1, doble(2), suma3(1, 1, 1)));
+  cuenta(4);
+  print("g despues de cuenta(4) =", g);
+  prom = promedio(3, 4.5);
+  print("promedio(3, 4.5) =", prom);
+  print("potencia(2, 10) =", potencia(2, 10));
+}
+end
