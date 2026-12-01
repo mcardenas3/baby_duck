@@ -2,18 +2,6 @@ from memoria import RANGOS, tabla_constantes, tipo_de_direccion, contar
 from directorio import directorio
 from cuadruplos import fila_cuadruplos
 
-# ---------------------------------------------------------------------------
-# MEMORIA DE EJECUCIÓN
-#
-# Un "bloque" es un diccionario con una lista por tipo:
-#     {"int": [ , , ], "float": [ , ]}
-# Cada lista mide exactamente lo que el compilador contó en "recursos".
-#
-# Una dirección virtual se convierte en una casilla así:
-#     segmento, tipo = tipo_de_direccion(dir)      ej. 3001 -> ("local", "int")
-#     índice = dir - inicio del rango              ej. 3001 - 3000 = 1
-# ---------------------------------------------------------------------------
-
 memoria_global = {}     # segmento global: existe una sola vez
 memoria_constante = {}  # segmento de constantes: existe una sola vez
 pila_ejecucion = []     # registros de activación; el tope es la función que corre ahora
