@@ -1,5 +1,5 @@
 program fibonacci_recursivo;
-var n : int;
+var i : int;
 
 int fibonacci(x : int) [
   {
@@ -9,8 +9,10 @@ int fibonacci(x : int) [
 ];
 
 main {
-  print("Numero:");
-  read(n);
-  print("fibonacci =", fibonacci(n));
+  i = 0;
+  while (i < 20) do [
+    print(fibonacci(i));
+    i = i + 1;
+  ];
 }
 end

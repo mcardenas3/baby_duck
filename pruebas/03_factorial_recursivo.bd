@@ -1,5 +1,5 @@
 program factorial_recursivo;
-var n : int;
+var i : int;
 
 int factorial(x : int) [
   {
@@ -9,8 +9,10 @@ int factorial(x : int) [
 ];
 
 main {
-  print("Numero:");
-  read(n);
-  print("factorial =", factorial(n));
+  i = 1;
+  while (i < 6) do [
+    print(i, "! =", factorial(i));
+    i = i + 1;
+  ];
 }
 end

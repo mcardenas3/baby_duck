@@ -1,25 +1,27 @@
 program fibonacci_ciclico;
-var n : int;
+var i : int;
 
 int fibonacci(x : int) [
-  var i, a, b, t : int;
+  var k, a, b, t : int;
   {
     a = 0;
     b = 1;
-    i = 0;
-    while (i < x) do [
+    k = 0;
+    while (k < x) do [
       t = a + b;
       a = b;
       b = t;
-      i = i + 1;
+      k = k + 1;
     ];
     return a;
   }
 ];
 
 main {
-  print("Numero:");
-  read(n);
-  print("fibonacci =", fibonacci(n));
+  i = 0;
+  while (i < 10) do [
+    print(fibonacci(i));
+    i = i + 1;
+  ];
 }
 end

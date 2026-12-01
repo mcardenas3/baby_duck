@@ -115,10 +115,8 @@ def terminar_funcion():
     return registro["regreso"]
 
 
-# ---------------------------------------------------------------------------
 # CICLO DE EJECUCIÓN
 # ip (instruction pointer) = índice del cuádruplo que toca ejecutar
-# ---------------------------------------------------------------------------
 def ejecutar():
     preparar_memoria()
     ip = 0
